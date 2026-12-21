@@ -27,7 +27,13 @@ input,select,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;bo
 .btns{display:flex;gap:8px;margin-top:14px}.btns button{flex:1}.rr{display:flex;gap:6px;margin-bottom:6px}.rr select{flex:2}.rr input{flex:1}.ghost{width:100%}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:start}th{color:var(--mut);font-weight:400;font-size:12px}
 #toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:20px;display:none;z-index:9}
-.secs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 8px;border-radius:16px}.sc span{font-size:40px}.sc b{font-size:16px}.sc small{color:var(--mut);font-size:11px}</style></head><body>
+.secs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 8px;border-radius:16px}.sc span{font-size:40px}.sc b{font-size:16px}.sc small{color:var(--mut);font-size:11px}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable=true]{-webkit-user-select:text;user-select:text}
+.ov.mid{align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.62)}
+.dlg{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:24px 20px 18px;width:100%;max-width:340px;text-align:center;box-shadow:0 12px 40px #0006}
+.dlg .dic{font-size:44px}.dlg h3{margin:8px 0 6px;font-size:19px}.dlg p{margin:0;color:var(--mut);font-size:14px}
+.dbt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}.dbt button{padding:12px}.dbt .dng{grid-column:1/-1}
+</style></head><body>
 <header id="ttl"></header><main id="main"></main><nav id="nav"></nav><div id="modal"></div><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -151,5 +157,19 @@ function render(){const h=$('#ttl'),n=$('#nav'),bk='<button class=sm onclick="se
  if(sec=='rep'){h.innerHTML=bk+'التقارير والأرباح';n.innerHTML='';$('#main').innerHTML=V.rep();return}
  const L=SEC[sec][2];if(!L.includes(tab))tab='sales';h.innerHTML=bk+SEC[sec][0]+' › '+lab(tab);$('#main').innerHTML=V[tab]();
  n.innerHTML=L.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render();scrollTo(0,0)"><span>${TN[t][1]}</span>${lab(t)}</button>`).join('')}
+/* ===== زر الرجوع + منع تحديد النص ===== */
+let leaving=0,armed=0;
+const pushG=()=>{try{history.pushState({g:1},'')}catch(e){}};
+function arm1(){if(leaving){leaving=0;pushG();return}if(!armed){armed=1;try{history.replaceState({g:0},'')}catch(e){}pushG()}}
+addEventListener('click',arm1,true);addEventListener('touchend',arm1,true);
+function exitDlg(){const m=$('#modal');
+ m.innerHTML=`<div class="ov mid"><div class=dlg><div class=dic>👋</div><h3>هل تريد الخروج من التطبيق؟</h3><p>هل أنت متأكد أنك تريد مغادرة محاسب المشروبات؟</p><div class=dbt><button id=xc>إلغاء</button><button id=xn>لا</button><button class=dng id=xy>نعم، خروج</button></div></div></div>`;
+ $('#xc').onclick=$('#xn').onclick=()=>m.innerHTML='';$('#xy').onclick=doExit}
+function backAction(){const m=$('#modal');if(m.innerHTML){m.innerHTML='';return}if(sec){sec=null;render();scrollTo(0,0);return}exitDlg()}
+function doExit(){$('#modal').innerHTML='';leaving=1;try{history.go(-1)}catch(e){}try{window.close()}catch(e){}setTimeout(()=>toast('اضغط زر الرجوع مرة أخرى للخروج'),500)}
+addEventListener('popstate',()=>{if(leaving)return;pushG();backAction()});
+const inF=e=>{const t=e.target,el=t&&t.nodeType==1?t:t&&t.parentElement;return el&&el.closest&&el.closest('input,textarea,select')};
+addEventListener('selectstart',e=>{if(!inF(e))e.preventDefault()});
+addEventListener('contextmenu',e=>{if(!inF(e))e.preventDefault()});
 render();
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
